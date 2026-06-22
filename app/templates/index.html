@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Math Solver & Constructor</title>
+    
+    <link rel="stylesheet" href="/assets/style.css">
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <form method="get" action="/">
+            <div class="search-box">
+                <div class="search-wrapper">
+                    <div class="constructor-toolbar">
+                        <button type="button" class="btn-preset" onclick="insertPreset('^()', 2)">x² Степень</button>
+                        <button type="button" class="btn-preset" onclick="insertPreset('sqrt()', 5)">√ Корень</button>
+                        <button type="button" class="btn-preset" onclick="insertPreset('()/()', 1)">∕ Дробь</button>
+                        <button type="button" class="btn-preset" onclick="insertPreset('ln()', 3)">ln Логарифм</button>
+                        <button type="button" class="btn-preset" onclick="insertPreset('()', 1)">() Скобки</button>
+                    </div>
+                    <input type="text" id="formula-input" name="expr" placeholder="Введите выражение или используйте конструктор...">
+                </div>
+                <button type="submit" class="btn-submit">Решить</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title">Текущее выражение</h3>
+        <div class="math-display">
+            $$__MAIN_LATEX__$$
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title">Доступные шаги решения (__STEPS_COUNT__)</h3>
+        <div id="steps-accordion"></div>
+    </div>
+</div>
+
+<script id="backend-steps-data" type="application/json">
+__STEPS_DATA_JSON__
+</script>
+
+<script>
+    try {
+        const jsonData = document.getElementById('backend-steps-data').textContent;
+        window.stepsData = JSON.parse(jsonData);
+    } catch (e) {
+        console.error("Ошибка чтения шагов с бэкенда:", e);
+        window.stepsData = [];
+    }
+</script>
+
+<script src="/assets/script.js"></script>   
+</body>
+</html>
