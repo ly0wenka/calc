@@ -7,6 +7,12 @@ from .classes.node import Node
 from .transformations.transformation import Step
 from .token_operator_registy import registry
 
+
+def _debug_log(message: str) -> None:
+    import os
+    if os.environ.get("CALC_DEBUG") == "1":
+        print(message)
+
 @dataclass
 class SolutionNode:
     expression_str: str
@@ -263,7 +269,7 @@ class Solver:
                         next_node=real_branch.next_node
                     ))
 
-        print(f"[DEBUG] Корневое разделение графа на стратегии: {len(root_solution_node.available_branches)}")
+        _debug_log(f"[DEBUG] Корневое разделение графа на стратегии: {len(root_solution_node.available_branches)}")
         return root_solution_node
 
     def _build_space_recursive(
@@ -299,7 +305,7 @@ class Solver:
             next_sub_tree = self._build_space_recursive(step.node, max_depth - 1, visited_nodes, strategy)
             
             branch = SolutionBranch(
-                formula_name=formula.strip(),
+                formula_name=step.step.split(":")[0].strip() if ":" in step.step else "Преобразование",
                 step_description=step.step,
                 next_node=next_sub_tree # Этот объект уже содержит корректный ast_dict
             )
@@ -314,7 +320,7 @@ class Solver:
         # --- ИСПРАВЛЕННЫЙ ДЕБАГ ---
         op_obj = node.get_operator()
         node_val = op_obj.op_name if op_obj else (node.get_value() or "unknown")
-        print(f"\n[SOLVER DEBUG] Проверяем узел: '{node_val}'")
+        _debug_log(f"\n[SOLVER DEBUG] Проверяем узел: '{node_val}'")
 
         # 1. СПУСК К ОПЕРАНДАМ И ГЕНЕРАЦИЯ ВАРИАНТОВ
         # Сначала пробуем трансформировать сам текущий узел
@@ -352,6 +358,6 @@ class Solver:
                 unique_steps.append(s)
                 # ИСПРАВЛЕНИЕ: используем метод класса для лога
                 res_str = self._get_node_representation(s.node)
-                print(f"  -> Найдено: {s.step} | Рез: {res_str}")
+                _debug_log(f"  -> Найдено: {s.step} | Рез: {res_str}")
 
         return strategy.select_best_step(unique_steps, self._get_node_representation(node))

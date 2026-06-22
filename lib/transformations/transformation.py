@@ -7,6 +7,11 @@ import importlib
 from dataclasses import dataclass
 from typing import List, Optional, Type
 
+
+def _debug_log(message: str) -> None:
+    if os.environ.get("CALC_DEBUG") == "1":
+        print(message)
+
 @dataclass
 class Step:
     node: "Node"
@@ -57,9 +62,10 @@ class TransformationMeta(type):
                 except Exception as e:
                     # Если что-то пошло не так внутри самого файла трансформации (например, синтаксическая ошибка)
                     # мы обязаны увидеть это в консоли, а не молча проглотить!
-                    print(f"[CRITICAL] Не удалось загрузить трансформацию {module_name}: {e}")
+                    _debug_log(f"[CRITICAL] Не удалось загрузить трансформацию {module_name}: {e}")
                     import traceback
-                    traceback.print_exc()
+                    if os.environ.get("CALC_DEBUG") == "1":
+                        traceback.print_exc()
 
         # 3. Создаем экземпляры всех зарегистрированных классов
         all_transformations = []
@@ -67,11 +73,11 @@ class TransformationMeta(type):
             try:
                 all_transformations.append(cls())
             except Exception as e:
-                print(f"[WARNING] Не удалось создать экземпляр класса {cls.__name__}: {e}")
+                _debug_log(f"[WARNING] Не удалось создать экземпляр класса {cls.__name__}: {e}")
                 continue
 
         # Полезный лог для контроля Web-API
-        print(f"[DEBUG REGISTRY] Итого успешно зарегистрировано трансформаций: {len(all_transformations)}")
+        _debug_log(f"[DEBUG REGISTRY] Итого успешно зарегистрировано трансформаций: {len(all_transformations)}")
 
         # 4. Сортируем по приоритету
         return sorted(all_transformations, key=lambda t: getattr(t, "priority", 0))
